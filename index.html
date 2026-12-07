@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rustopia (RSTO) — Official Rust Cryptocurrency & NFT Marketplace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0e14;
+            --panel-bg: #131822;
+            --panel-border: #2a3447;
+            --accent-orange: #ff6a00;
+            --accent-red: #ff3333;
+            --accent-green: #00ff66;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --font-display: 'Teko', sans-serif;
+            --font-body: 'Rajdhani', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 20%, rgba(255, 106, 0, 0.08) 0%, transparent 50%),
+                linear-gradient(rgba(11, 14, 20, 0.9), rgba(11, 14, 20, 0.95)),
+                url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(19, 24, 34, 0.9);
+            border-bottom: 2px solid var(--panel-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            font-size: 32px;
+            filter: drop-shadow(0 0 8px var(--accent-orange));
+        }
+        .logo-text h1 {
+            font-family: var(--font-display);
+            font-size: 32px;
+            letter-spacing: 2px;
+            color: #fff;
+            line-height: 1;
+        }
+        .logo-text span {
+            font-size: 12px;
+            color: var(--accent-orange);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        nav a:hover, nav a.active {
+            color: var(--accent-orange);
+            text-shadow: 0 0 10px rgba(255,106,0,0.5);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .btn {
+            background: linear-gradient(135deg, #ff6a00, #cc5500);
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            font-family: var(--font-display);
+            font-size: 22px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 106, 0, 0.3);
+            text-transform: uppercase;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 106, 0, 0.5);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--panel-border);
+            color: var(--text-main);
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+        .btn-admin {
+            background: linear-gradient(135deg, #ff3333, #aa0000);
+            box-shadow: 0 4px 15px rgba(255, 51, 51, 0.4);
+            animation: pulse-admin 2s infinite;
+        }
+        @keyframes pulse-admin {
+            0% { box-shadow: 0 0 0 0 rgba(255, 51, 51, 0.6); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 51, 51, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 51, 51, 0); }
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+            background: linear-gradient(145deg, var(--panel-bg), #0f141d);
+            border: 2px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 500px;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?q=80&w=800&auto=format&fit=crop') no-repeat right center;
+            background-size: cover;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 64px;
+            line-height: 0.95;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .hero-title span {
+            color: var(--accent-orange);
+            text-shadow: 0 0 20px rgba(255, 106, 0, 0.6);
+        }
+        .hero-desc {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .stat-box {
+            background: rgba(11, 14, 20, 0.6);
+            border: 1px solid var(--panel-border);
+            padding: 15px 25px;
+            border-radius: 6px;
+        }
+        .stat-val {
+            font-family: var(--font-display);
+            font-size: 32px;
+            color: var(--accent-green);
+        }
+        .stat-lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* SECTION HEADERS */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--panel-border);
+            padding-bottom: 10px;
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 36px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        /* GRID SECTIONS */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: 0.3s;
+            position: relative;
+        }
+        .card:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 106, 0, 0.2);
+        }
+        .card-img {
+            height: 180px;
+            background: #1a2233;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .card-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid var(--panel-border);
+            padding: 3px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 26px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid var(--panel-border);
+        }
+        .price {
+            font-family: var(--font-display);
+            font-size: 28px;
+            color: var(--accent-orange);
+        }
+
+        /* ANIMATED SVG ICONS */
+        @keyframes pulse-glow {
+            0% { filter: drop-shadow(0 0 5px rgba(255,106,0,0.5)); }
+            50% { filter: drop-shadow(0 0 20px rgba(255,106,0,0.9)); }
+            100% { filter: drop-shadow(0 0 5px rgba(255,106,0,0.5)); }
+        }
+        .animated-icon {
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-orange);
+            width: 100%;
+            max-width: 500px;
+            padding: 35px;
+            border-radius: 12px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 28px;
+            color: var(--text-muted);
+            cursor: pointer;
+            background: none; border: none;
+        }
+        .close-btn:hover { color: #fff; }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+        .form-control {
+            width: 100%;
+            background: #0b0e14;
+            border: 2px solid var(--panel-border);
+            padding: 12px 16px;
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 18px;
+            border-radius: 6px;
+        }
+        .form-control:focus {
+            border-color: var(--accent-orange);
+            outline: none;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--panel-border);
+            padding-bottom: 10px;
+        }
+        .tab {
+            background: none; border: none;
+            color: var(--text-muted);
+            font-family: var(--font-display);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0 10px;
+            text-transform: uppercase;
+        }
+        .tab.active {
+            color: var(--accent-orange);
+            border-bottom: 3px solid var(--accent-orange);
+            margin-bottom: -12px;
+        }
+
+        /* AI CHAT */
+        .ai-widget {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            z-index: 99;
+        }
+        .ai-toggle-btn {
+            background: linear-gradient(135deg, #00ff66, #00aa44);
+            color: #0b0e14;
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 5px 25px rgba(0, 255, 102, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+        .ai-toggle-btn:hover { transform: scale(1.1); }
+        .ai-window {
+            display: none;
+            position: absolute;
+            bottom: 80px; right: 0;
+            width: 380px; height: 520px;
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-green);
+            border-radius: 12px;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+        .ai-window.active { display: flex; }
+        .ai-header {
+            background: #0b0e14;
+            padding: 15px;
+            border-bottom: 1px solid var(--panel-border);
+            font-family: var(--font-display);
+            font-size: 22px;
+            color: var(--accent-green);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .ai-messages {
+            flex: 1; padding: 15px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .msg {
+            padding: 10px 14px;
+            border-radius: 8px;
+            max-width: 80%;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        .msg.bot { background: #1a2233; align-self: flex-start; border-left: 3px solid var(--accent-green); }
+        .msg.user { background: #ff6a00; color: #fff; align-self: flex-end; }
+        .ai-input-area {
+            padding: 12px; background: #0b0e14;
+            border-top: 1px solid var(--panel-border);
+            display: flex; gap: 10px;
+        }
+
+        /* NOTIFICATION TOAST */
+        #toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: #131822; border: 2px solid var(--accent-orange);
+            color: #fff; padding: 12px 25px; border-radius: 6px;
+            font-family: var(--font-display); font-size: 22px; letter-spacing: 1px;
+            z-index: 2000; transition: 0.3s; box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+        }
+        #toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* RESPONSIVE */
+        @media(max-width: 1024px) {
+            .hero { grid-template-columns: 1fr; }
+            nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">☣️</div>
+            <div class="logo-text">
+                <h1>Rustopia</h1>
+                <span>RSTO Cryptocurrency</span>
+            </div>
+        </div>
+        <nav>
+            <a href="#token">Token</a>
+            <a href="#cases">Cases</a>
+            <a href="#marketplace">NFT Market</a>
+            <a href="#minigames">Mini-Games</a>
+            <a href="#roadmap">Roadmap</a>
+            <a href="#team">Team</a>
+        </nav>
+        <div class="header-actions">
+            <button class="btn btn-secondary" id="authBtn">Войти / Регистрация</button>
+            <div id="userBadge" style="display:none; align-items:center; gap: 12px;">
+                <span id="userNameDisplay" style="font-family: var(--font-display); font-size: 22px; color: var(--accent-orange);"></span>
+                <button class="btn" id="profileBtn" style="padding: 6px 14px; font-size: 16px;">Профиль</button>
+            </div>
+            <div id="adminContainer"></div>
+        </div>
+    </header>
+
+    <!-- CONTAINER -->
+    <div class="container">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-content">
+                <h2 class="hero-title">Rustopia: <span>The Power of Survival</span></h2>
+                <p class="hero-desc">Децентрализованная экосистема выживания на блокчейне. Торгуй скрапом, открывай легендарные тайники, собирай анимированные сеты скинов и зарабатывай RSTO.</p>
+                <div class="hero-stats">
+                    <div class="stat-box">
+                        <div class="stat-val" id="rstoPrice">$24.50</div>
+                        <div class="stat-lbl">Курс RSTO / USD</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val">100M</div>
+                        <div class="stat-lbl">Эмиссия монет</div>
+                    </div>
+                </div>
+                <button class="btn" id="buyRstoHero">Купить / Обменять RSTO</button>
+            </div>
+        </section>
+
+        <!-- CASES -->
+        <section id="cases">
+            <div class="section-header">
+                <h3 class="section-title">📦 Кейсы Острова (Custom Rust Cases)</h3>
+            </div>
+            <div class="grid-4" id="casesGrid"></div>
+        </section>
+
+        <!-- NFT MARKETPLACE -->
+        <section id="marketplace">
+            <div class="section-header">
+                <h3 class="section-title">🔥 Анимированные NFT Скины</h3>
+            </div>
+            <div class="grid-4" id="nftGrid"></div>
+        </section>
+
+        <!-- MINI GAMES -->
+        <section id="minigames">
+            <div class="section-header">
+                <h3 class="section-title">🎰 Мини-игры Бандитского Лагеря</h3>
+            </div>
+            <div class="grid-4">
+                <div class="card">
+                    <div class="card-img">🎡</div>
+                    <div class="card-body">
+                        <div class="card-title">Рулетка Раста</div>
+                        <p style="color:var(--text-muted); font-size:15px; margin-bottom:15px;">Умножь свои RSTO до x20 на колесе фортуны.</p>
+                        <button class="btn" style="width:100%;" data-action="play-roulette">Играть (25 RSTO)</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img">📦</div>
+                    <div class="card-body">
+                        <div class="card-title">Элитный Дроп</div>
+                        <p style="color:var(--text-muted); font-size:15px; margin-bottom:15px;">Испытай удачу и выбей редкий скин из ящика.</p>
+                        <button class="btn" style="width:100%;" data-action="play-drop">Открыть (50 RSTO)</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img">💣</div>
+                    <div class="card-body">
+                        <div class="card-title">Сапер C4</div>
+                        <p style="color:var(--text-muted); font-size:15px; margin-bottom:15px;">Обезвредь таймер и забери x3 к ставке.</p>
+                        <button class="btn" style="width:100%;" data-action="play-c4">Разминировать</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEAM -->
+        <section id="team">
+            <div class="section-header">
+                <h3 class="section-title">👥 Команда Rustopia</h3>
+            </div>
+            <div class="grid-4">
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 50px; margin-bottom: 10px;">☣️🔥</div>
+                    <h4 style="font-family:var(--font-display); font-size: 24px;">Кирилл Симоненко</h4>
+                    <p style="color:var(--accent-orange); font-weight:700;">Gen.Director</p>
+                </div>
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 50px; margin-bottom: 10px;">🛡️⚡</div>
+                    <h4 style="font-family:var(--font-display); font-size: 24px;">Белов Вава</h4>
+                    <p style="color:var(--accent-orange); font-weight:700;">Vice-Gen.Director</p>
+                </div>
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 50px; margin-bottom: 10px;">🍊👑</div>
+                    <h4 style="font-family:var(--font-display); font-size: 24px;">Никитин Никита</h4>
+                    <p style="color:var(--accent-orange); font-weight:700;">Mandarine Director</p>
+                </div>
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 50px; margin-bottom: 10px;">📈🎯</div>
+                    <h4 style="font-family:var(--font-display); font-size: 24px;">Семенов Родион</h4>
+                    <p style="color:var(--accent-orange); font-weight:700;">Marketing Director</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- AI CHAT WIDGET -->
+    <div class="ai-widget">
+        <button class="ai-toggle-btn" id="aiToggle">🤖</button>
+        <div class="ai-window" id="aiWindow">
+            <div class="ai-header">
+                <span>Rustopia GPT</span>
+                <button class="close-btn" id="aiClose" style="font-size:20px;">&times;</button>
+            </div>
+            <div class="ai-messages" id="aiMessages">
+                <div class="msg bot">Привет! Я **Rustopia GPT**. Готов ответить на любые вопросы по токеномике, кейсам и скинам Rustopia!</div>
+            </div>
+            <div class="ai-input-area">
+                <input type="text" id="aiInput" class="form-control" placeholder="Спросите о RSTO..." style="padding: 8px 12px; font-size:16px;">
+                <button class="btn" id="aiSend" style="padding: 6px 15px; font-size:18px;">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <button class="close-btn" data-close="authModal">&times;</button>
+            <div class="tabs">
+                <button class="tab active" data-tab="loginTab">Вход</button>
+                <button class="tab" data-tab="regTab">Регистрация</button>
+            </div>
+            <div id="loginTab
